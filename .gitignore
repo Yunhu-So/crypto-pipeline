@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# OpenTofu / Terraform
+infra/.terraform/
+infra/.terraform.lock.hcl
+infra/*.tfstate
+infra/*.tfstate.backup
+infra/terraform.tfvars
+
+# Great Expectations
+great_expectations/uncommitted/
+
+# Secrets & env
+.env
+*service-account*.json
+*-sa.json
+secrets/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
