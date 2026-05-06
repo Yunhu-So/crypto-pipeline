@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  python-lint:
+    name: Python lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ruff
+        run: pip install ruff==0.6.9
+      - name: Lint producer and consumer
+        run: ruff check producer/ consumer/
+
+  sql-lint:
+    name: SQL lint (sqlfluff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install sqlfluff
+        run: pip install sqlfluff==3.2.5 sqlfluff-templater-dbt
+      - name: Lint dbt models
+        run: sqlfluff lint dbt/models --dialect bigquery
+
+  dbt-validate:
+    name: dbt parse (no warehouse)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dbt-bigquery
+        run: pip install dbt-bigquery==1.8.3
+      - name: dbt deps
+        working-directory: dbt
+        env:
+          BQ_PROJECT_ID: dummy
+          GOOGLE_APPLICATION_CREDENTIALS: /dev/null
+        run: dbt deps
+      - name: dbt parse
+        working-directory: dbt
+        env:
+          BQ_PROJECT_ID: dummy
+          GOOGLE_APPLICATION_CREDENTIALS: /dev/null
+        run: dbt parse
