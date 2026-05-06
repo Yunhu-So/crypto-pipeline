@@ -1,0 +1,18 @@
+[sqlfluff]
+dialect = bigquery
+templater = dbt
+# Disable rules that require a live database connection or dbt compilation
+exclude_rules = RF05, AM05
+
+[sqlfluff:templater:dbt]
+project_dir = ./dbt
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
+
+[sqlfluff:rules:aliasing.column]
+aliasing = explicit
