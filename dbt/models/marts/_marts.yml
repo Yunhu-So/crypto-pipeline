@@ -1,0 +1,90 @@
+version: 2
+
+models:
+  - name: mart_ohlcv
+    description: >
+      Per-minute OHLCV bars for each symbol. Computed incrementally with a
+      5-minute lookback to absorb late-arriving events. Merged on (symbol, window_start).
+    columns:
+      - name: symbol
+        description: "Trading pair."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["BTCUSDT", "ETHUSDT"]
+      - name: window_start
+        description: "Start of the 1-minute window (UTC timestamp)."
+        tests:
+          - not_null
+      - name: open
+        description: "First trade price in the window."
+        tests:
+          - not_null
+      - name: high
+        description: "Highest trade price in the window."
+        tests:
+          - not_null
+      - name: low
+        description: "Lowest trade price in the window."
+        tests:
+          - not_null
+      - name: close
+        description: "Last trade price in the window."
+        tests:
+          - not_null
+      - name: volume
+        description: "Sum of quantity traded in the window."
+        tests:
+          - not_null
+      - name: trade_count
+        description: "Number of individual trades in the window."
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - symbol
+            - window_start
+      - dbt_utils.expression_is_true:
+          expression: "high >= low"
+      - dbt_utils.expression_is_true:
+          expression: "high >= open"
+      - dbt_utils.expression_is_true:
+          expression: "high >= close"
+      - dbt_utils.expression_is_true:
+          expression: "low <= open"
+      - dbt_utils.expression_is_true:
+          expression: "low <= close"
+
+  - name: mart_volume_summary
+    description: >
+      Hourly volume summary per symbol. VWAP computed as sum(price*qty)/sum(qty).
+      Incremental merge on (symbol, hour) with 65-minute lookback.
+    columns:
+      - name: symbol
+        description: "Trading pair."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["BTCUSDT", "ETHUSDT"]
+      - name: hour
+        description: "Start of the hour bucket (UTC timestamp)."
+        tests:
+          - not_null
+      - name: total_volume
+        description: "Sum of quantity traded in the hour."
+        tests:
+          - not_null
+      - name: total_trades
+        description: "Number of trades in the hour."
+        tests:
+          - not_null
+      - name: vwap
+        description: "Volume-weighted average price for the hour."
+        tests:
+          - not_null
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - symbol
+            - hour
