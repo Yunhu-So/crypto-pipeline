@@ -1,0 +1,39 @@
+version: 2
+
+sources:
+  - name: crypto_raw
+    database: "{{ env_var('BQ_PROJECT_ID') }}"
+    schema: crypto_raw
+    description: "Raw Binance trade events loaded by the Kafka consumer via BigQuery load jobs."
+    freshness:
+      warn_after:
+        count: 30
+        period: minute
+      error_after:
+        count: 2
+        period: hour
+    loaded_at_field: ingested_at
+
+    tables:
+      - name: trades
+        description: >
+          One row per Binance trade event. Loaded in micro-batches (up to 1 000 rows or
+          30 seconds, whichever comes first). May contain duplicates if the consumer
+          restarts mid-batch; deduplication is applied in stg_trades.
+        columns:
+          - name: trade_id
+            description: "Binance trade ID."
+          - name: symbol
+            description: "Trading pair (BTCUSDT or ETHUSDT)."
+          - name: price
+            description: "Execution price (FLOAT64)."
+          - name: quantity
+            description: "Quantity traded in base asset (FLOAT64)."
+          - name: trade_time
+            description: "Timestamp the trade was executed on Binance (UTC)."
+          - name: event_time
+            description: "Timestamp the WebSocket event was generated (UTC)."
+          - name: is_buyer_maker
+            description: "True when the buyer was the passive/maker side."
+          - name: ingested_at
+            description: "UTC timestamp when the row was loaded into BigQuery."
