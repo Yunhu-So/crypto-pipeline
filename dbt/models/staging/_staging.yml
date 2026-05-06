@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_trades
+    description: >
+      Deduplicated staging view over crypto_raw.trades.
+      At-least-once duplicates from Kafka redeliveries are eliminated here via
+      QUALIFY ROW_NUMBER() OVER (PARTITION BY trade_id, symbol ORDER BY ingested_at DESC) = 1.
+    columns:
+      - name: trade_id
+        description: "Binance trade ID."
+        tests:
+          - not_null
+      - name: symbol
+        description: "Trading pair."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["BTCUSDT", "ETHUSDT"]
+      - name: price
+        description: "Execution price."
+        tests:
+          - not_null
+      - name: quantity
+        description: "Quantity traded."
+        tests:
+          - not_null
+      - name: trade_time
+        description: "Trade execution timestamp."
+        tests:
+          - not_null
+      - name: trade_value
+        description: "Notional value (price * quantity)."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - trade_id
+            - symbol
