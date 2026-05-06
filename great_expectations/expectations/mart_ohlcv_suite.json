@@ -1,0 +1,73 @@
+{
+  "expectation_suite_name": "mart_ohlcv_suite",
+  "expectations": [
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": { "column": "open" }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": { "column": "high" }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": { "column": "low" }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": { "column": "close" }
+    },
+    {
+      "expectation_type": "expect_column_values_to_not_be_null",
+      "kwargs": { "column": "volume" }
+    },
+    {
+      "expectation_type": "expect_column_pair_values_A_to_be_greater_than_B",
+      "kwargs": {
+        "column_A": "high",
+        "column_B": "low",
+        "or_equal": true
+      }
+    },
+    {
+      "expectation_type": "expect_column_pair_values_A_to_be_greater_than_B",
+      "kwargs": {
+        "column_A": "high",
+        "column_B": "open",
+        "or_equal": true
+      }
+    },
+    {
+      "expectation_type": "expect_column_pair_values_A_to_be_greater_than_B",
+      "kwargs": {
+        "column_A": "high",
+        "column_B": "close",
+        "or_equal": true
+      }
+    },
+    {
+      "expectation_type": "expect_compound_columns_to_be_unique",
+      "kwargs": {
+        "column_list": ["symbol", "window_start"]
+      }
+    },
+    {
+      "expectation_type": "expect_column_max_to_be_between",
+      "kwargs": {
+        "column": "window_start",
+        "min_value": {
+          "$PARAMETER": "now_minus_15m"
+        },
+        "max_value": {
+          "$PARAMETER": "now_plus_1m"
+        }
+      },
+      "meta": {
+        "notes": "Freshness check: most recent window_start should be within last 15 minutes."
+      }
+    }
+  ],
+  "meta": {
+    "great_expectations_version": "0.18.0"
+  }
+}
